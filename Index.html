@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AI. NeuroStudy • Eng. Eilaf Mohammed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #fce7f3; --bg-2: #ede9fe; --bg-3: #e0f2fe;
+      --card-bg: rgba(255, 255, 255, 0.92); --text-main: #0f172a; --text-sub: #475569;
+      --accent-blue: linear-gradient(135deg, #0284c7, #38bdf8);
+      --accent-pink: linear-gradient(135deg, #ec4899, #8b5cf6);
+      --border-soft: rgba(148, 163, 184, 0.28); --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.08);
+    }
+    body.dark-mode {
+      --bg-1: #090d16; --bg-2: #161436; --bg-3: #0a2540;
+      --card-bg: rgba(30, 41, 59, 0.92); --text-main: #f8fafc; --text-sub: #cbd5e1;
+      --border-soft: rgba(255, 255, 255, 0.15); --shadow-card: 0 14px 32px rgba(0, 0, 0, 0.42);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(155deg, var(--bg-1) 0%, var(--bg-2) 50%, var(--bg-3) 100%);
+      color: var(--text-main); min-height: 100vh; overflow-x: hidden; padding-bottom: 120px;
+    }
+    #nsWelcomeOverlay {
+      position: fixed; inset: 0; z-index: 12000; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      background: rgba(15, 23, 42, 0.28); backdrop-filter: blur(10px);
+      opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0.6s ease;
+      perspective: 900px; cursor: pointer;
+    }
+    #nsWelcomeOverlay.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .ns-spin-card {
+      width: 124px; height: 124px; border-radius: 28px;
+      background: linear-gradient(145deg, rgba(244, 114, 182, 0.92), rgba(139, 92, 246, 0.88));
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 20px 44px rgba(236, 72, 153, 0.38);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #fff; transform-style: preserve-3d;
+      animation: spin3DCard 3.2s linear infinite;
+    }
+    @keyframes spin3DCard { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+    .ns-spin-card .card-ai { font-size: 34px; font-weight: 900; line-height: 1.1; }
+    .ns-spin-card .card-ns { font-size: 13px; font-weight: 800; margin-top: 2px; }
+    .ns-cube-sig {
+      font-size: 13px; font-weight: 800; color: #fff;
+      background: rgba(15, 23, 42, 0.45); padding: 4px 14px; border-radius: 999px;
+      letter-spacing: 0.4px;
+    }
+    .ns-header {
+      position: sticky; top: 0; z-index: 100; background: var(--card-bg);
+      border-bottom: 1px solid var(--border-soft); padding: 12px 14px 10px;
+      backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .ns-header-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; max-width: 920px; margin: 0 auto 10px; flex-wrap: wrap; }
+    .ns-brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 19px; }
+    .ns-ai-badge { background: var(--accent-pink); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 11px; }
+    .ns-header-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ns-icon-btn {
+      border: 1px solid var(--border-soft); background: var(--card-bg); color: var(--text-main);
+      border-radius: 999px; padding: 5px 12px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ns-subjects-strip { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; max-width: 920px; margin: 0 auto; padding: 6px 2px 4px; }
+    .ns-subjects-strip::-webkit-scrollbar { display: none; }
+    .ns-home-btn { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--accent-pink); color: #fff; font-size: 18px; display: grid; place-items: center; cursor: pointer; }
+    .ns-pill-btn { flex: 0 0 auto; border: 1px solid var(--border-soft); background: var(--card-bg); color: var(--text-main); border-radius: 999px; padding: 8px 16px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .ns-pill-btn.is-active { background: var(--accent-blue); color: #fff; border-color: transparent; }
+    .ns-main { max-width: 920px; margin: 18px auto 0; padding: 0 14px; }
+    .ns-hero { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 24px; padding: 22px 20px; box-shadow: var(--shadow-card); }
+    .ns-hero h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+    .ns-hero p { margin: 0; font-size: 13px; color: var(--text-sub); font-weight: 700; }
+    #nsTabsArea { display: none; margin-top: 16px; }
+    #nsTabsArea.is-open { display: block; }
+    .ns-4tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .ns-4tab-btn { border: 1px solid var(--border-soft); background: var(--card-bg); color: var(--text-main); border-radius: 14px; padding: 10px 6px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; }
+    .ns-4tab-btn.is-active { background: var(--accent-blue); color: #fff; border-color: transparent; }
+    .ns-panel { background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 22px; padding: 16px; box-shadow: var(--shadow-card); }
+    .ns-panel h3 { margin: 0 0 12px; font-size: 16px; }
+    .ns-item-card { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; margin-bottom: 8px; background: rgba(56, 189, 248, 0.14); }
+    .ns-item-link { text-decoration: none; font-weight: 700; color: #0284c7; flex: 1; }
+    body.dark-mode .ns-item-link { color: #7dd3fc; }
+    .ns-quiz-btn { border: none; background: var(--accent-blue); color: #fff; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
+    .mcq-box { margin-top: 14px; padding: 16px; border-radius: 18px; border: 1px solid var(--border-soft); background: var(--card-bg); box-shadow: var(--shadow-card); }
+    .mcq-meta { font-size: 12px; font-weight: 700; color: var(--text-sub); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .mcq-q { font-weight: 800; font-size: 15px; margin-bottom: 12px; line-height: 1.6; }
+    .mcq-opt { display: block; width: 100%; text-align: start; margin-bottom: 8px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--border-soft); background: rgba(148, 163, 184, 0.12); color: var(--text-main); font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; }
+    .mcq-opt.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .mcq-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
+    #nsTimerBox { display: none; position: fixed; left: 14px; right: 14px; bottom: 92px; max-width: 420px; margin: 0 auto; background: #0f2942; color: #fff; border-radius: 22px; padding: 16px; z-index: 200; text-align: center; box-shadow: 0 14px 32px rgba(0,0,0,0.38); }
+    #nsTimerBox.is-open { display: block; }
+    .ns-timer-input { width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); background: rgba(255,255,255,0.12); color: #fff; padding: 8px 12px; font-family: inherit; font-size: 13px; font-weight: 700; margin: 8px 0 4px; text-align: center; }
+    .ns-timer-input::placeholder { color: rgba(255,255,255,0.65); }
+    .ns-timer-display { font-size: 40px; font-weight: 900; letter-spacing: 2px; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+    .ns-timer-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .ns-tbtn { border: none; border-radius: 12px; padding: 9px 14px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; background: #38bdf8; color: #0f172a; }
+    .ns-tbtn.stop { background: #94a3b8; }
+    .ns-tbtn.close { background: rgba(255,255,255,0.16); color: #fff; }
+    #nsBotWrap { position: fixed; bottom: 96px; left: 14px; z-index: 9999; display: flex; align-items: center; gap: 8px; touch-action: none; user-select: none; cursor: grab; }
+    .ns-bot-avatar { width: 56px; height: 56px; border-radius: 50%; background: #fff; border: 2px solid #e2e8f0; box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18); display: grid; place-items: center; flex: 0 0 auto; }
+    .ns-bot-face { width: 36px; height: 24px; border-radius: 12px; background: #0f172a; display: flex; justify-content: center; align-items: center; gap: 7px; position: relative; }
+    .ns-bot-face::before { content: ''; position: absolute; top: -9px; width: 2px; height: 8px; background: #f472b6; }
+    .ns-bot-eye { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; }
+    .ns-bot-eye.pink { background: #f472b6; }
+    .ns-bot-bubble { background: #fff; color: #0f172a; border: 2px solid #f472b6; border-radius: 16px; padding: 8px 12px; font-size: 12px; font-weight: 700; max-width: 210px; pointer-events: none; box-shadow: 0 8px 20px rgba(15,23,42,0.12); }
+    .ns-bottom-nav { position: fixed; left: 12px; right: 12px; bottom: 14px; max-width: 520px; margin: 0 auto; background: #0f2942; border-radius: 22px; padding: 8px 10px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; z-index: 150; box-shadow: 0 12px 28px rgba(15,23,42,0.28); }
+    .ns-nav-item { border: none; background: transparent; color: #cbd5e1; font-family: inherit; font-size: 11px; font-weight: 700; padding: 6px 2px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 2px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="nsWelcomeOverlay">
+    <div class="ns-spin-card">
+      <span class="card-ai">AI</span>
+      <span class="card-ns">NeuroStudy</span>
+    </div>
+    <div class="ns-cube-sig">Eng. Eilaf Mohammed</div>
+  </div>
+  <header class="ns-header">
+    <div class="ns-header-top">
+      <div class="ns-brand">
+        <span class="ns-ai-badge">AI.</span><span>NeuroStudy</span>
+      </div>
+      <div class="ns-header-actions">
+        <button type="button" class="ns-icon-btn" id="langBtn" title="تغيير اللغة">EN</button>
+        <button type="button" class="ns-icon-btn" id="themeBtn" title="تغيير المظهر">🌙</button>
+      </div>
+    </div>
+    <nav class="ns-subjects-strip" id="subjectsStrip">
+      <button type="button" class="ns-home-btn" id="homeBtn" title="الواجهة الرئيسية">🏠</button>
+    </nav>
+  </header>
+  <main class="ns-main">
+    <section class="ns-hero">
+      <h1>AI. NeuroStudy</h1>
+      <p id="heroSub">اختاري أي مادة من الشريط العلوي حتى تنفتح التبويبات (ملزمة، ملخص، مخطط، كويز).</p>
+    </section>
+    <section id="nsTabsArea">
+      <div class="ns-4tabs" id="fourTabsBar"></div>
+      <div class="ns-panel" id="fourTabsPanel"></div>
+      <div id="mcqRunnerArea"></div>
+    </section>
+  </main>
+  <div id="nsTimerBox">
+    <div id="timerTitle" style="font-size:13px;opacity:.9;font-weight:700;">⏱️ مؤقت الدراسة (50 دقيقة)</div>
+    <input type="text" id="timerSubjectInput" class="ns-timer-input" placeholder="اكتب اسم المادة اللي دا تدرسها..." />
+    <div id="timerActiveSubject" style="font-size:12px;color:#38bdf8;font-weight:700;"></div>
+    <div class="ns-timer-display" id="nsTimerText">50:00</div>
+    <div class="ns-timer-btns">
+      <button type="button" class="ns-tbtn" id="tStart">تشغيل</button>
+      <button type="button" class="ns-tbtn stop" id="tReset">تصفير (50د)</button>
+      <button type="button" class="ns-tbtn close" id="tClose">إغلاق</button>
+    </div>
+  </div>
+  <div id="nsBotWrap">
+    <div class="ns-bot-avatar">
+      <div class="ns-bot-face">
+        <div class="ns-bot-eye"></div>
+        <div class="ns-bot-eye pink"></div>
+      </div>
+    </div>
+    <div class="ns-bot-bubble" id="botBubble">هلا بالي يفتح الرابط حتى يرتاح ضميره ويرجع للانستا 😂</div>
+  </div>
+  <nav class="ns-bottom-nav">
+    <button type="button" class="ns-nav-item" id="navHome"><span>🏠</span><span id="navHomeLbl">الواجهة</span></button>
+    <button type="button" class="ns-nav-item" id="navLectures"><span>📚</span><span id="navLecturesLbl">الملازم</span></button>
+    <button type="button" class="ns-nav-item" id="navSchedule"><span>📅</span><span id="navScheduleLbl">الجدول</span></button>
+    <button type="button" class="ns-nav-item" id="navTimer"><span>⏱️</span><span id="navTimerLbl">التوقيت</span></button>
+    <button type="button" class="ns-nav-item" id="navQuizzes"><span>📝</span><span id="navQuizzesLbl">الكويزات</span></button>
+  </nav>
+  <script>
+    (() => {
+      const welcomeOverlay = document.getElementById('nsWelcomeOverlay');
+      if (welcomeOverlay) {
+        setTimeout(() => welcomeOverlay.classList.add('is-hidden'), 4200);
+        welcomeOverlay.addEventListener('click', () => welcomeOverlay.classList.add('is-hidden'));
+      }
+      if (localStorage.getItem('ns_theme') === 'dark') document.body.classList.add('dark-mode');
+      document.getElementById('themeBtn').onclick = () => {
+        document.body.classList.toggle('dark-mode');
+        localStorage.setItem('ns_theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light');
+      };
+      let lang = localStorage.getItem('ns_lang') || 'ar';
+      const TABS_MAP = {
+        ar: [
+          { key: 'lectures', label: '📘 ملزمة' },
+          { key: 'summaries', label: '📝 ملخص' },
+          { key: 'mindmaps', label: '🧠 مخطط' },
+          { key: 'quizzes', label: '❓ كويز' }
+        ],
+        en: [
+          { key: 'lectures', label: '📘 Handouts' },
+          { key: 'summaries', label: '📝 Summaries' },
+          { key: 'mindmaps', label: '🧠 Maps' },
+          { key: 'quizzes', label: '❓ Quizzes' }
+        ]
+      };
+      const BOT_QUOTES = [
+        'هلا بالي يفتح الرابط حتى يرتاح ضميره ويرجع للانستا 😂',
+        'ترى الملخصات ما تنحفظ بالتخاطر، لازم تقراها 🔮',
+        'الملزمة تصيحلك من الكورس الأول: اقراني الله يرحم والديك 😭',
+        'إذا جبت 100 بالكويز أبطل أضحك عليك... يمكن 🤭',
+        'عفيه بالشاطرة، كمّلي الـ 50 دقيقة بدون موبايل 💪'
+      ];
+      const DEFAULT_DATA = [
+        {
+          id: "prog", ar: "أساسيات البرمجة", en: "Programming Basics",
+          lectures: [
+            { title: "ملزمة p1 (محاضرات 3-8)", url: "https://drive.google.com/file/d/1c10h940xKRBbuaH8i1YA_yj_x1N0TmkB/view?usp=drivesdk" },
+            { title: "ملزمة p2 (محاضرات 5-6)", url: "https://drive.google.com/file/d/1qcJPd0PxWbcGOi3yszD0A2-jyIwDCMUG/view?usp=drivesdk" },
+            { title: "ملزمة p3 (محاضرات 7-8)", url: "https://drive.google.com/file/d/1zB-J9gUtgWKutc65sB5OyXCcvdwBsrPR/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص أساسيات البرمجة p1 (النسخة المعدلة)", url: "https://drive.google.com/file/d/16LM9-O46oFenBfpSb4X3Ei-z0oSS95vZ/view?usp=drivesdk" },
+            { title: "ملخص أساسيات البرمجة p2", url: "https://drive.google.com/file/d/1l84W9nus1Q1xWWd275DEPrelVL9Tx-5S/view?usp=drivesdk" },
+            { title: "ملخص أساسيات البرمجة p3", url: "https://drive.google.com/file/d/1T1ZVwFj1H9Nvm6qoTbZrxieNBzIDeLtC/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخطط مراجعة أساسيات البرمجة p1", url: "https://drive.google.com/file/d/1v4suilc8cghbPdirymz_KRyKcQDGsa5a/view?usp=drivesdk" },
+            { title: "مخطط مراجعة أساسيات البرمجة p2", url: "https://drive.google.com/file/d/1BdiEJxdpeus4FzZGEjMMcK0cOzsn1gYe/view?usp=drivesdk" },
+            { title: "مخطط مراجعة أساسيات البرمجة p3", url: "https://drive.google.com/file/d/1pPa2NlHpQQy3PSf0K2K2eLsVzKlQmkDz/view?usp=drivesdk" },
+            { title: "مخطط تذكيري — أساسيات البرمجة p1", url: "https://drive.google.com/file/d/1EHSfn5Im2lVnEgoR9dV895ue1k_xE_0d/view?usp=drivesdk" }
+          ],
+          quizzes: [
+            { title: "Quiz 1 - Part 1 (Lectures 3 & 4)", questions: [{"q": "How many steps are in the problem-solving process with a computer in Lecture 3?", "options": ["3 steps", "4 steps", "5 steps", "6 steps"], "answer": 2}, {"q": "What is the very first step of problem solving?", "options": ["Coding", "Define (analyse) the problem", "Testing and debugging", "Documentation"], "answer": 1}] }
+          ]
+        },
+        {
+          id: "ai", ar: "أساسيات الذكاء الاصطناعي", en: "AI Basics",
+          lectures: [
+            { title: "AI Lecture 01 (Week 1)", url: "https://drive.google.com/file/d/17IhxXygrx44EIZYwLMuuxAuCGdW2TpEZ/view?usp=drivesdk" },
+            { title: "AI Lecture 02 (Week 2)", url: "https://drive.google.com/file/d/1G1fB7hY-ewJXy0HL8gIDeGWu3ietYchQ/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص محاضرة الذكاء الاصطناعي 1 مع الحلول وشرح الامتحان", url: "https://drive.google.com/file/d/1BI62N6JK711PBZiuxOICIo94XcH3dEc0/view?usp=drivesdk" },
+            { title: "ملخص محاضرة الذكاء الاصطناعي 2 مع الحلول (EN/AR)", url: "https://drive.google.com/file/d/1QOJPs-Kguy7gn5Zfc9UZKp31qqYDCmnw/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 1", url: "https://drive.google.com/file/d/1Y1IsnNUTMtBKpfo5vXoPeJDKRXcPfGe4/view?usp=drivesdk" },
+            { title: "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 2", url: "https://drive.google.com/file/d/1DlgrsMJjdjPRtf8UUmeVctUmwgIssSHJ/view?usp=drivesdk" }
+          ],
+          quizzes: [
+            { title: "الكويز الأول - المحاضرة 1: أساسيات الذكاء الاصطناعي", questions: [{"q": "في أي عام وسنة ظهرت تسمية الذكاء الاصطناعي في ورشة دارتموث؟", "options": ["جون مكارثي، 1956", "آلان تورينغ، 1950", "يان ليكون، 2012", "أشيش فاسواني، 2017"], "answer": 0}] }
+          ]
+        },
+        {
+          id: "hr", ar: "حقوق الإنسان", en: "Human Rights",
+          lectures: [
+            { title: "ملزمة حقوق الإنسان — البارت الأول (1-9)", url: "https://drive.google.com/file/d/1-wUXWAT-PWC-oDzmSTk0im5Umk9l_mpJ/view?usp=drivesdk" },
+            { title: "ملزمة حقوق الإنسان — البارت الثاني (10-19)", url: "https://drive.google.com/file/d/1Kn4RC5pzR0cHd9i1K0kpSy_GeVnSJrgC/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص حقوق الإنسان الشامل — البارت الأول (1-9)", url: "https://drive.google.com/file/d/13BH1bDFKgKsU9dEHF5D47Sre0YnU90YS/view?usp=drivesdk" },
+            { title: "ملخص حقوق الإنسان الشامل مع الحلول — البارت الثاني (10-19)", url: "https://drive.google.com/file/d/1wBjLAHRGC7rX_s3HkskT4VipEmhNTRdq/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخططات استذكارية مع شرح — البارت الأول", url: "https://drive.google.com/file/d/1JBFfLNQpQ38OxaBUaTjeDMAW5PLn45jl/view?usp=drivesdk" },
+            { title: "مخططات استذكارية مع شرح ومخطط السنوات — البارت الثاني", url: "https://drive.google.com/file/d/1McCxHGxnbAdID6eIbGLVclQiBZKE_7X8/view?usp=drivesdk" }
+          ],
+          quizzes: [
+            { title: "الكويز الأول — الأسئلة المهمة", questions: [{"q": "ما الفارق الجوهري بين «الحق» و«الحرية» في التحليل القانوني؟", "options": ["الحق مصلحة أو سلطة يحميها القانون، والحرية إباحة الفعل غير المحظور", "الحرية تمنحها الدولة بقرار إداري", "لا يوجد فرق بينهما"], "answer": 0}] }
+          ]
+        },
+        {"id": "math", "ar": "الرياضيات", "en": "Mathematics", "lectures": [{"title": "math1 — الدوال، المجال والمدى، التماثل، الدائرة والقطع المكافئ", "url": "https://drive.google.com/file/d/1DUNAS599lg1p_cudLag27d1BxyzDfiex/view?usp=drivesdk"}, {"title": "math2 — الإحداثيات الديكارتية، المسافة والمنتصف، الميل والمستقيمات", "url": "https://drive.google.com/file/d/1SulgPhpXe0egd7pfzirxTGet6usoapzr/view?usp=drivesdk"}, {"title": "math3 — القيمة المطلقة، جبر الدوال، التركيب والتحويلات الهندسية", "url": "https://drive.google.com/file/d/1DpErXmpXiLArqBZ8817UWk9RgEvI_d1g/view?usp=drivesdk"}, {"title": "math4 — الدوال المثلثية، التحويلات، العكسية والمتطابقات", "url": "https://drive.google.com/file/d/1wfMA4oKoMFxMTAvTYr-A0BplBAiq99rq/view?usp=drivesdk"}], "summaries": [{"title": "ملخص رياضيات 1 — القوانين وحلول جميع الأسئلة", "url": "https://drive.google.com/file/d/1-J8C0r7S6LZSMX52H-tILd4XAqmEIkKF/view?usp=drivesdk"}, {"title": "ملخص رياضيات 2 — القوانين وحلول جميع الأسئلة", "url": "https://drive.google.com/file/d/1694eZy7jvyRuWBXGa4m27bZuOVXAui7A/view?usp=drivesdk"}, {"title": "ملخص رياضيات 3 — القوانين وحلول جميع الأسئلة", "url": "https://drive.google.com/file/d/1QBm7T3uYOLAo2LyHJWTh1Og8uSB9vMHl/view?usp=drivesdk"}, {"title": "ملخص رياضيات 4 — القوانين وحلول جميع الأسئلة", "url": "https://drive.google.com/file/d/1HMbKnz5MVTIb-WIlVMtN_xyojLF3__3L/view?usp=drivesdk"}], "mindmaps": [{"title": "مخطط خطوات الحل — رياضيات 1 (math1)", "url": "https://drive.google.com/file/d/1ZaJoLVeuWLGXBT5BDLy6-h4juqrMZygu/view?usp=drivesdk"}, {"title": "مخطط خطوات الحل — رياضيات 2 (math2)", "url": "https://drive.google.com/file/d/1P0SEvHRtP96jqvMNSUq_NCtkbmb3zBPn/view?usp=drivesdk"}, {"title": "مخطط خطوات الحل — رياضيات 3 (math3)", "url": "https://drive.google.com/file/d/143Y5QupZ6KxKTTmxuROcr2syHHP_lj5C/view?usp=drivesdk"}, {"title": "مخطط خطوات الحل — رياضيات 4 (math4)", "url": "https://drive.google.com/file/d/1ZOj05X4rGB3o10PnYq5ktRkABGSBXXqo/view?usp=drivesdk"}], "quizzes": [{"title": "كويز math1 — الدوال، المجال، الدائرة والقطع المكافئ", "questions": [{"q": "هل العلاقة x² + y = 9 تمثل دالة (y دالة لـ x)؟", "options": ["نعم، لأن عزل y يعطي قيمة واحدة لكل x", "لا، لأن فيها x²", "لا، لأنها دائرة"], "answer": 0}, {"q": "هل العلاقة y² = 16 - x تمثل دالة؟", "options": ["نعم", "لا، لأن y = ±√(16 - x) يعطي قيمتين", "نعم فقط عندما x = 0"], "answer": 1}, {"q": "ما مجال الدالة f(x) = 1 / √(x - 2)؟", "options": ["[2, ∞)", "(2, ∞)", "(-∞, 2)"], "answer": 1}, {"q": "ما مركز ونصف قطر الدائرة (x - 1)² + (y + 2)² = 9؟", "options": ["المركز (1, -2) ونصف القطر 3", "المركز (-1, 2) ونصف القطر 9", "المركز (1, 2) ونصف القطر 3"], "answer": 0}]}, {"title": "كويز math2 — المسافة، المنتصف، والميل", "questions": [{"q": "ما المسافة بين النقطتين (0, 0) و (3, 4)؟", "options": ["5", "7", "√7"], "answer": 0}, {"q": "ما نقطة المنتصف للقطعة بين (2, 4) و (6, 8)؟", "options": ["(4, 6)", "(8, 12)", "(2, 2)"], "answer": 0}, {"q": "ما ميل المستقيم المار بالنقطتين (1, 2) و (3, 6)؟", "options": ["2", "4", "1/2"], "answer": 0}]}, {"title": "كويز math3 — القيمة المطلقة، التركيب، والتحويلات", "questions": [{"q": "ما حل المعادلة |x - 3| = 5؟", "options": ["{8, -2}", "{8, 2}", "{5, -5}"], "answer": 0}, {"q": "إذا كانت f(x) = x + 1 و g(x) = 2x، فما قيمة (f ∘ g)(3)؟", "options": ["7", "8", "6"], "answer": 0}, {"q": "ما أثر التحويل y = f(x) + 4 على الرسم؟", "options": ["إزاحة للأعلى 4 وحدات", "إزاحة لليمين 4 وحدات", "إزاحة للأسفل 4 وحدات"], "answer": 0}]}, {"title": "كويز math4 — الدوال المثلثية والتحويلات", "questions": [{"q": "كم تساوي الزاوية 180° بالتقدير الدائري (الراديان)؟", "options": ["π", "2π", "π/2"], "answer": 0}, {"q": "ما القيمة الدقيقة لـ sin(π/6)؟", "options": ["1/2", "√3/2", "√2/2"], "answer": 0}, {"q": "ما السعة (Amplitude) للموجة y = 3 sin(2x)؟", "options": ["3", "2", "6"], "answer": 0}]}]},
+        { id: "eng", ar: "الإنجليزي", en: "English", lectures: [], summaries: [], mindmaps: [], quizzes: [] },
+        { id: "circuits", ar: "دوائر كهربائية", en: "Electric Circuits", lectures: [], summaries: [], mindmaps: [], quizzes: [] },
+        {
+          id: "draw", ar: "الرسم الهندسي", en: "Engineering Drawing",
+          lectures: [
+            { title: "الرسم الهندسي — المحاضرة 1 (Introduction & CAD)", url: "https://drive.google.com/file/d/11hOzGtnjSdqTsYEwjFIqecSK7go2htwt/view?usp=drivesdk" }
+          ],
+          summaries: [], mindmaps: [], quizzes: []
+        }
+      ];
+      let subjectsData = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      let activeSubjectId = null;
+      let activeTabKey = 'lectures';
+      const strip = document.getElementById('subjectsStrip');
+      const tabsArea = document.getElementById('nsTabsArea');
+      const fourTabsBar = document.getElementById('fourTabsBar');
+      const fourTabsPanel = document.getElementById('fourTabsPanel');
+      const mcqRunnerArea = document.getElementById('mcqRunnerArea');
+      function applyLang() {
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langBtn').textContent = lang === 'ar' ? 'EN' : 'AR';
+        document.getElementById('heroSub').textContent = lang === 'ar'
+          ? 'اختاري أي مادة من الشريط العلوي حتى تنفتح التبويبات (ملزمة، ملخص، مخطط، كويز).'
+          : 'Pick any subject from the top bar to open its 4 tabs (Handouts, Summaries, Maps, Quizzes).';
+        document.getElementById('navHomeLbl').textContent = lang === 'ar' ? 'الواجهة' : 'Home';
+        document.getElementById('navLecturesLbl').textContent = lang === 'ar' ? 'الملازم' : 'Handouts';
+        document.getElementById('navScheduleLbl').textContent = lang === 'ar' ? 'الجدول' : 'Subjects';
+        document.getElementById('navTimerLbl').textContent = lang === 'ar' ? 'التوقيت' : 'Timer';
+        document.getElementById('navQuizzesLbl').textContent = lang === 'ar' ? 'الكويزات' : 'Quizzes';
+        document.getElementById('timerTitle').textContent = lang === 'ar' ? '⏱️ مؤقت الدراسة (50 دقيقة)' : '⏱️ Study Timer (50 min)';
+        document.getElementById('timerSubjectInput').placeholder = lang === 'ar' ? 'اكتب اسم المادة اللي دا تدرسها...' : 'Name the subject you are studying...';
+        document.getElementById('tReset').textContent = lang === 'ar' ? 'تصفير (50د)' : 'Reset (50m)';
+        document.getElementById('tClose').textContent = lang === 'ar' ? 'إغلاق' : 'Close';
+        renderStrip();
+        if (activeSubjectId) renderTabs();
+        updateTimerUI();
+      }
+      document.getElementById('langBtn').onclick = () => {
+        lang = lang === 'ar' ? 'en' : 'ar';
+        localStorage.setItem('ns_lang', lang);
+        applyLang();
+      };
+      function renderStrip() {
+        strip.querySelectorAll('.ns-pill-btn').forEach(b => b.remove());
+        subjectsData.forEach(subj => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ns-pill-btn' + (subj.id === activeSubjectId ? ' is-active' : '');
+          btn.textContent = lang === 'ar' ? subj.ar : (subj.en || subj.ar);
+          btn.onclick = () => openSubject(subj.id, 'lectures');
+          strip.appendChild(btn);
+        });
+      }
+      function runMCQQuiz(quiz) {
+        const qs = Array.isArray(quiz.questions) ? quiz.questions : [];
+        if (!qs.length) {
+          mcqRunnerArea.innerHTML = `<div class="mcq-box">${lang === 'ar' ? 'ماكو أسئلة داخل هذا الكويز.' : 'No questions in this quiz.'}</div>`;
+          return;
+        }
+        let idx = 0, score = 0, locked = false;
+        const draw = () => {
+          locked = false;
+          if (idx >= qs.length) {
+            const pct = Math.round((score / qs.length) * 100);
+            mcqRunnerArea.innerHTML = `<div class="mcq-box" style="text-align:center;">
+              <h3 style="margin:0 0 8px;">🎉 ${lang === 'ar' ? 'انتهى الكويز!' : 'Quiz Finished!'}</h3>
+              <div style="font-size:22px;font-weight:900;margin-bottom:12px;">${score} / ${qs.length} (${pct}%)</div>
+              <button type="button" class="ns-quiz-btn" id="retryMcq">${lang === 'ar' ? 'إعادة الكويز' : 'Retry'}</button>
+            </div>`;
+            document.getElementById('retryMcq').onclick = () => { idx = 0; score = 0; draw(); };
+            return;
+          }
+          const q = qs[idx];
+          const opts = q.options || [];
+          const ans = Number(q.answer ?? 0);
+          mcqRunnerArea.innerHTML = `<div class="mcq-box">
+            <div class="mcq-meta"><span>${quiz.title}</span><span>${idx + 1} / ${qs.length} • ${score}</span></div>
+            <div class="mcq-q">${idx + 1}. ${q.q}</div>
+            ${opts.map((o, i) => `<button type="button" class="mcq-opt" data-i="${i}">${o}</button>`).join('')}
+          </div>`;
+          const btns = mcqRunnerArea.querySelectorAll('.mcq-opt');
+          btns.forEach(btn => {
+            btn.onclick = () => {
+              if (locked) return;
+              locked = true;
+              const chosen = Number(btn.dataset.i);
+              if (chosen === ans) { btn.classList.add('correct'); score++; }
+              else { btn.classList.add('wrong'); if (btns[ans]) btns[ans].classList.add('correct'); }
+              setTimeout(() => { idx++; draw(); }, 800);
+            };
+          });
+        };
+        draw();
+        mcqRunnerArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      function openSubject(id, tabKey = 'lectures') {
+        activeSubjectId = id;
+        activeTabKey = tabKey;
+        mcqRunnerArea.innerHTML = '';
+        renderStrip();
+        renderTabs();
+        tabsArea.classList.add('is-open');
+      }
+      function goHome() {
+        activeSubjectId = null;
+        tabsArea.classList.remove('is-open');
+        mcqRunnerArea.innerHTML = '';
+        renderStrip();
+      }
+      function renderTabs() {
+        const subj = subjectsData.find(s => s.id === activeSubjectId);
+        if (!subj) return;
+        const TABS = TABS_MAP[lang];
+        fourTabsBar.innerHTML = TABS.map(t => `<button type="button" class="ns-4tab-btn ${t.key === activeTabKey ? 'is-active' : ''}" data-key="${t.key}">${t.label}</button>`).join('');
+        fourTabsBar.querySelectorAll('[data-key]').forEach(btn => {
+          btn.onclick = () => { activeTabKey = btn.dataset.key; mcqRunnerArea.innerHTML = ''; renderTabs(); };
+        });
+        const tabMeta = TABS.find(t => t.key === activeTabKey);
+        const list = subj[activeTabKey] || [];
+        const sName = lang === 'ar' ? subj.ar : (subj.en || subj.ar);
+        if (!list.length) {
+          fourTabsPanel.innerHTML = `<h3>${sName} — ${tabMeta.label}</h3><p style="margin:0;opacity:.75;">${lang === 'ar' ? 'ماكو محتوى مضاف بهذا التبويب بعد.' : 'No content added yet.'}</p>`;
+          return;
+        }
+        fourTabsPanel.innerHTML = `<h3>${sName} — ${tabMeta.label}</h3>` + list.map((item, i) => {
+          if (activeTabKey === 'quizzes') {
+            const count = Array.isArray(item.questions) ? item.questions.length : 0;
+            return `<div class="ns-item-card"><div><strong>${item.title}</strong><div style="font-size:12px;opacity:.8;">${count} MCQ</div></div><button type="button" class="ns-quiz-btn" data-qi="${i}">${lang === 'ar' ? 'ابدأ الكويز' : 'Start Quiz'}</button></div>`;
+          }
+          return `<div class="ns-item-card"><a class="ns-item-link" href="${item.url}" target="_blank" rel="noopener">${item.title}</a><span>↗</span></div>`;
+        }).join('');
+        fourTabsPanel.querySelectorAll('[data-qi]').forEach(b => {
+          b.onclick = () => runMCQQuiz(list[Number(b.dataset.qi)]);
+        });
+      }
+      document.getElementById('homeBtn').onclick = goHome;
+      document.getElementById('navHome').onclick = goHome;
+      document.getElementById('navLectures').onclick = () => openSubject(activeSubjectId || 'math', 'lectures');
+      document.getElementById('navQuizzes').onclick = () => openSubject(activeSubjectId || 'math', 'quizzes');
+      document.getElementById('navSchedule').onclick = () => alert(lang === 'ar'
+        ? 'المواد: أساسيات البرمجة • الذكاء الاصطناعي • حقوق الإنسان • الرياضيات (math1–math4) • الإنجليزي • دوائر كهربائية • الرسم الهندسي'
+        : 'Subjects: Programming • AI • Human Rights • Mathematics (math1–math4) • English • Circuits • Engineering Drawing');
+      const DURATION_SEC = 50 * 60;
+      const timerState = JSON.parse(localStorage.getItem('ns_timer_state_v2') || '{}');
+      let remainingSec = Number.isFinite(timerState.remainingSec) ? timerState.remainingSec : DURATION_SEC;
+      let timerSubject = timerState.subject || '';
+      let timerInt = null;
+      const timerBox = document.getElementById('nsTimerBox');
+      const timerText = document.getElementById('nsTimerText');
+      const timerSubjectInput = document.getElementById('timerSubjectInput');
+      const timerActiveSubject = document.getElementById('timerActiveSubject');
+      const tStart = document.getElementById('tStart');
+      timerSubjectInput.value = timerSubject;
+      const fmtTime = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      function saveTimer() {
+        localStorage.setItem('ns_timer_state_v2', JSON.stringify({ remainingSec, subject: timerSubject }));
+      }
+      function updateTimerUI() {
+        timerText.textContent = fmtTime(remainingSec);
+        timerActiveSubject.textContent = timerSubject
+          ? (lang === 'ar' ? `المادة: ${timerSubject}` : `Studying: ${timerSubject}`)
+          : '';
+        tStart.textContent = timerInt
+          ? (lang === 'ar' ? 'إيقاف مؤقت' : 'Pause')
+          : (lang === 'ar' ? 'تشغيل' : 'Start');
+      }
+      timerSubjectInput.addEventListener('input', () => {
+        timerSubject = timerSubjectInput.value.trim();
+        saveTimer();
+        updateTimerUI();
+      });
+      document.getElementById('navTimer').onclick = () => { timerBox.classList.toggle('is-open'); updateTimerUI(); };
+      document.getElementById('tClose').onclick = () => timerBox.classList.remove('is-open');
+      tStart.onclick = () => {
+        if (timerInt) {
+          clearInterval(timerInt);
+          timerInt = null;
+          saveTimer();
+          updateTimerUI();
+        } else {
+          timerInt = setInterval(() => {
+            if (remainingSec > 0) {
+              remainingSec -= 1;
+              saveTimer();
+              updateTimerUI();
+            } else {
+              clearInterval(timerInt);
+              timerInt = null;
+              remainingSec = DURATION_SEC;
+              saveTimer();
+              updateTimerUI();
+            }
+          }, 1000);
+          updateTimerUI();
+        }
+      };
+      document.getElementById('tReset').onclick = () => {
+        clearInterval(timerInt);
+        timerInt = null;
+        remainingSec = DURATION_SEC;
+        saveTimer();
+        updateTimerUI();
+      };
+      const bot = document.getElementById('nsBotWrap');
+      const botBubble = document.getElementById('botBubble');
+      let qIdx = 0, dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
+      const onDown = (cx, cy) => {
+        dragging = true; moved = false; sx = cx; sy = cy;
+        const r = bot.getBoundingClientRect(); ox = r.left; oy = r.top;
+        bot.style.bottom = 'auto';
+      };
+      const onMove = (cx, cy, e) => {
+        if (!dragging) return;
+        const dx = cx - sx, dy = cy - sy;
+        if (Math.hypot(dx, dy) > 6) moved = true;
+        if (!moved) return;
+        if (e && e.cancelable) e.preventDefault();
+        const r = bot.getBoundingClientRect();
+        bot.style.left = Math.max(4, Math.min(window.innerWidth - r.width - 4, ox + dx)) + 'px';
+        bot.style.top = Math.max(60, Math.min(window.innerHeight - r.height - 90, oy + dy)) + 'px';
+      };
+      const onUp = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (!moved) {
+          qIdx = (qIdx + 1) % BOT_QUOTES.length;
+          botBubble.textContent = BOT_QUOTES[qIdx];
+        }
+      };
+      bot.addEventListener('pointerdown', e => onDown(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('pointermove', e => onMove(e.clientX, e.clientY, e), { passive: false });
+      window.addEventListener('pointerup', onUp);
+      applyLang();
+      openSubject('math', 'lectures');
+    })();
+  </script>
+</body>
+</html>
