@@ -96,7 +96,22 @@
     body.dark-mode .ns-item-link { color: #7dd3fc; }
     .ns-quiz-btn { border: none; background: var(--accent-blue); color: #fff; border-radius: 10px; padding: 8px 14px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer; white-space: nowrap; }
 
-    /* Bites Microlearning Deck */
+    /* Bites Sub-tabs (per lecture/part) */
+    .bite-decks-strip {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      padding: 2px 0 12px; margin-bottom: 6px;
+    }
+    .bite-decks-strip::-webkit-scrollbar { display: none; }
+    .bite-deck-pill {
+      flex: 0 0 auto; border: 1px solid var(--border-soft); background: rgba(255,255,255,0.7);
+      color: var(--text-main); border-radius: 999px; padding: 7px 14px;
+      font-family: inherit; font-size: 12px; font-weight: 800; cursor: pointer; white-space: nowrap;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    body.dark-mode .bite-deck-pill { background: rgba(15, 23, 42, 0.55); }
+    .bite-deck-pill.is-active { background: var(--accent-bite); color: #fff; border-color: transparent; }
+
+    /* Bites Microlearning Card */
     .bite-progress-wrap { margin-bottom: 12px; }
     .bite-progress-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--text-sub); margin-bottom: 6px; }
     .bite-progress-bar { height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.25); overflow: hidden; }
@@ -106,7 +121,9 @@
       background: linear-gradient(155deg, rgba(255,255,255,0.96), rgba(253,242,248,0.95));
       box-shadow: 0 14px 30px rgba(236, 72, 153, 0.12); min-height: 220px;
       display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      animation: bitePop 0.22s ease;
     }
+    @keyframes bitePop { from { opacity: 0.65; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
     body.dark-mode .bite-card { background: linear-gradient(155deg, rgba(30,41,59,0.96), rgba(51,24,78,0.85)); }
     .bite-tag { display: inline-block; align-self: flex-start; background: var(--accent-bite); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 12px; border-radius: 999px; }
     .bite-title { font-size: 20px; font-weight: 900; margin: 0; }
@@ -115,6 +132,7 @@
     .bite-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; }
     .bite-btn { flex: 1; border: none; border-radius: 14px; padding: 11px 14px; font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer; background: var(--accent-blue); color: #fff; }
     .bite-btn.secondary { background: rgba(148, 163, 184, 0.22); color: var(--text-main); }
+    .bite-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* MCQ Box */
     .mcq-box { margin-top: 14px; padding: 16px; border-radius: 18px; border: 1px solid var(--border-soft); background: var(--card-bg); box-shadow: var(--shadow-card); }
@@ -124,13 +142,15 @@
     .mcq-opt.correct { background: #16a34a; color: #fff; border-color: #16a34a; }
     .mcq-opt.wrong { background: #dc2626; color: #fff; border-color: #dc2626; }
 
-    /* 50-Min Timer Modal */
+    /* 50-Min Saved Timer Modal (Start / Pause / Reset) */
     #nsTimerBox { display: none; position: fixed; left: 14px; right: 14px; bottom: 92px; max-width: 400px; margin: 0 auto; background: #0f2942; color: #fff; border-radius: 22px; padding: 16px; z-index: 200; text-align: center; box-shadow: 0 14px 32px rgba(0,0,0,0.38); }
     #nsTimerBox.is-open { display: block; }
-    .ns-timer-display { font-size: 40px; font-weight: 900; letter-spacing: 2px; margin: 8px 0 14px; }
+    .ns-timer-status { font-size: 11px; opacity: 0.8; font-weight: 700; margin-top: 2px; }
+    .ns-timer-display { font-size: 40px; font-weight: 900; letter-spacing: 2px; margin: 6px 0 14px; }
     .ns-timer-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
     .ns-tbtn { border: none; border-radius: 12px; padding: 9px 14px; font-family: inherit; font-weight: 700; font-size: 13px; cursor: pointer; background: #38bdf8; color: #0f172a; }
-    .ns-tbtn.stop { background: #94a3b8; }
+    .ns-tbtn.pause { background: #f59e0b; color: #0f172a; }
+    .ns-tbtn.stop { background: #94a3b8; color: #0f172a; }
     .ns-tbtn.close { background: rgba(255,255,255,0.16); color: #fff; }
 
     /* Draggable Talking Robot */
@@ -190,10 +210,11 @@
 
   <!-- 50-Minute Saved Timer Modal -->
   <div id="nsTimerBox">
-    <div style="font-size:13px;opacity:.85;font-weight:700;" id="timerLabel">⏱️ مؤقت الدراسة (50 دقيقة)</div>
+    <div style="font-size:13px;opacity:.9;font-weight:700;" id="timerLabel">⏱️ مؤقت الدراسة (50 دقيقة)</div>
+    <div class="ns-timer-status" id="timerStatus">جاهز للتشغيل</div>
     <div class="ns-timer-display" id="nsTimerText">50:00</div>
     <div class="ns-timer-btns">
-      <button type="button" class="ns-tbtn" id="tStart">تشغيل</button>
+      <button type="button" class="ns-tbtn" id="tToggle">تشغيل</button>
       <button type="button" class="ns-tbtn stop" id="tReset">تصفير (50د)</button>
       <button type="button" class="ns-tbtn close" id="tClose">إغلاق</button>
     </div>
@@ -223,11 +244,10 @@
     (() => {
       const welcomeOverlay = document.getElementById('nsWelcomeOverlay');
       if (welcomeOverlay) {
-        setTimeout(() => welcomeOverlay.classList.add('is-hidden'), 3500);
+        setTimeout(() => welcomeOverlay.classList.add('is-hidden'), 3200);
         welcomeOverlay.addEventListener('click', () => welcomeOverlay.classList.add('is-hidden'));
       }
 
-      // Theme & Language persistence
       let lang = localStorage.getItem('ns_lang') === 'en' ? 'en' : 'ar';
       if (localStorage.getItem('ns_theme') === 'dark') document.body.classList.add('dark-mode');
 
@@ -247,10 +267,15 @@
           mcqCount: 'سؤال MCQ',
           prev: 'السابق',
           next: 'التالي',
-          biteDone: 'أحسنتِ! خلصتي بطاقات Bites لهذا القسم.',
           restartBites: 'إعادة البطاقات',
           timerLabel: '⏱️ مؤقت الدراسة (50 دقيقة)',
           start: 'تشغيل',
+          pause: 'إيقاف مؤقت',
+          resume: 'استئناف',
+          ready: 'جاهز للتشغيل',
+          running: 'يعمل الآن (محفوظ تلقائياً)',
+          paused: 'متوقف مؤقتاً (محفوظ)',
+          finished: 'انتهت الـ 50 دقيقة! أحسنتِ 🎉',
           reset: 'تصفير (50د)',
           close: 'إغلاق',
           navHome: 'الواجهة',
@@ -280,10 +305,15 @@
           mcqCount: 'MCQ Questions',
           prev: 'Previous',
           next: 'Next',
-          biteDone: 'Great job! You finished all Bites cards for this subject.',
-          restartBites: 'Restart Bites',
+          restartBites: 'Restart Deck',
           timerLabel: '⏱️ Study Timer (50 min)',
           start: 'Start',
+          pause: 'Pause',
+          resume: 'Resume',
+          ready: 'Ready to start',
+          running: 'Running (auto-saved)',
+          paused: 'Paused (saved)',
+          finished: '50 minutes done! Great job 🎉',
           reset: 'Reset (50m)',
           close: 'Close',
           navHome: 'Home',
@@ -299,12 +329,255 @@
         }
       };
 
-      const DEFAULT_DATA = [{"id": "prog", "ar": "أساسيات البرمجة", "en": "Programming Fundamentals", "lectures": [{"title": "ملزمة Part 1 (Lecture 1 & Lecture 2)", "titleEn": "Lecture Notes Part 1 (Lectures 1 & 2)", "url": "https://drive.google.com/file/d/1MQYiAVwPWTAJAwH6ApntKPbOvJOjmZGN/view?usp=drivesdk"}, {"title": "ملزمة Part 2 (Lecture 3 & Lecture 4)", "titleEn": "Lecture Notes Part 2 (Lectures 3 & 4)", "url": "https://drive.google.com/file/d/1c10h940xKRBbuaH8i1YA_yj_x1N0TmkB/view?usp=drivesdk"}, {"title": "ملزمة Part 3 (Lecture 5 & Lecture 6)", "titleEn": "Lecture Notes Part 3 (Lectures 5 & 6)", "url": "https://drive.google.com/file/d/1qcJPd0PxWbcGOi3yszD0A2-jyIwDCMUG/view?usp=drivesdk"}, {"title": "ملزمة Part 4 (Lecture 7 & Lecture 8)", "titleEn": "Lecture Notes Part 4 (Lectures 7 & 8)", "url": "https://drive.google.com/file/d/1zB-J9gUtgWKutc65sB5OyXCcvdwBsrPR/view?usp=drivesdk"}], "summaries": [{"title": "ملخص أساسيات البرمجة Part 1 (Lecture 1 & Lecture 2)", "titleEn": "Summary Part 1 (Lectures 1 & 2)", "url": "https://drive.google.com/file/d/16h7jFAboIm6MVzFsiNXj3gR8NKRPnd9z/view?usp=drivesdk"}, {"title": "ملخص أساسيات البرمجة Part 2 (Lecture 3 & Lecture 4)", "titleEn": "Summary Part 2 (Lectures 3 & 4)", "url": "https://drive.google.com/file/d/16LM9-O46oFenBfpSb4X3Ei-z0oSS95vZ/view?usp=drivesdk"}, {"title": "ملخص أساسيات البرمجة Part 3 (Lecture 5 & Lecture 6)", "titleEn": "Summary Part 3 (Lectures 5 & 6)", "url": "https://drive.google.com/file/d/1l84W9nus1Q1xWWd275DEPrelVL9Tx-5S/view?usp=drivesdk"}, {"title": "ملخص أساسيات البرمجة Part 4 (Lecture 7 & Lecture 8)", "titleEn": "Summary Part 4 (Lectures 7 & 8)", "url": "https://drive.google.com/file/d/1T1ZVwFj1H9Nvm6qoTbZrxieNBzIDeLtC/view?usp=drivesdk"}], "mindmaps": [{"title": "مخطط تذكيري — أساسيات البرمجة Part 1 (Lecture 1 & Lecture 2)", "titleEn": "Mindmap Part 1 (Lectures 1 & 2)", "url": "https://drive.google.com/file/d/12XJqRn8SqE-7I183c8wV-HZj1ynLmkio/view?usp=drivesdk"}, {"title": "مخطط مراجعة — أساسيات البرمجة Part 2 (Lecture 3 & Lecture 4)", "titleEn": "Mindmap Part 2 (Lectures 3 & 4)", "url": "https://drive.google.com/file/d/1v4suilc8cghbPdirymz_KRyKcQDGsa5a/view?usp=drivesdk"}, {"title": "مخطط مراجعة — أساسيات البرمجة Part 3 (Lecture 5 & Lecture 6)", "titleEn": "Mindmap Part 3 (Lectures 5 & 6)", "url": "https://drive.google.com/file/d/1BdiEJxdpeus4FzZGEjMMcK0cOzsn1gYe/view?usp=drivesdk"}, {"title": "مخطط مراجعة — أساسيات البرمجة Part 4 (Lecture 7 & Lecture 8)", "titleEn": "Mindmap Part 4 (Lectures 7 & 8)", "url": "https://drive.google.com/file/d/1pPa2NlHpQQy3PSf0K2K2eLsVzKlQmkDz/view?usp=drivesdk"}], "bites": [{"type": "concept", "tag": "Part 1 • IPOS", "titleAr": "دورة عمل الحاسوب (IPOS)", "titleEn": "Computer Cycle (IPOS)", "bodyAr": "كل برنامج يمر بأربع مراحل: إدخال (Input) ← معالجة داخل CPU (Process) ← إخراج (Output) ← خزن (Storage).", "bodyEn": "Every program runs in 4 stages: Input → CPU Processing → Output → Storage.", "tipAr": "ALU للحساب والمنطق، CU للتوجيه، Registers للسرعة القصوى.", "tipEn": "ALU handles math/logic, CU directs execution, Registers hold immediate values."}, {"type": "concept", "tag": "Part 1 • Memory", "titleAr": "RAM مقابل ROM", "titleEn": "RAM vs ROM", "bodyAr": "الـ RAM ذاكرة متطايرة تفقد بياناتها بانقطاع الكهرباء، بينما ROM تحتفظ بتعليمات الإقلاع بشكل دائم.", "bodyEn": "RAM is volatile and clears on power loss; ROM retains permanent startup firmware.", "tipAr": "SSD أسرع وأكثر تحملاً من HDD لأن ما بيها أجزاء متحركة.", "tipEn": "SSDs are faster and shock-resistant with no moving parts."}, {"type": "quiz", "tag": "Quick Bite Check", "qAr": "أي مكوّن في المعالج ينفّذ العمليات الحسابية والمنطقية؟", "qEn": "Which CPU component performs arithmetic and logical comparisons?", "optionsAr": ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "ROM"], "optionsEn": ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "ROM"], "answer": 1}, {"type": "concept", "tag": "Part 2 • Python", "titleAr": "مفسّر بايثون والـ Bytecode", "titleEn": "Python Execution & Bytecode", "bodyAr": "بايثون لغة عالية المستوى وديناميكية الأنواع؛ تتحول إلى Bytecode ثم ينفّذها PVM.", "bodyEn": "Python is high-level and dynamically typed; source compiles to bytecode and runs on PVM.", "tipAr": "الـ Compiler يترجم الكل دفعة وحدة، بينما Interpreter يترجم وينفذ خطوة بخطوة.", "tipEn": "Compilers translate whole programs ahead of time; interpreters execute step by step."}, {"type": "quiz", "tag": "Quick Bite Check", "qAr": "ما ناتج 17 % 5 في بايثون؟", "qEn": "What is 17 % 5 in Python?", "optionsAr": ["3", "2", "3.4"], "optionsEn": ["3", "2", "3.4"], "answer": 1}], "quizzes": [{"title": "Quiz 1 - Part 1 (Lecture 1 & Lecture 2)", "questions": [{"q": "What is the main difference between data and information?", "options": ["Data are processed; information is raw", "Data are raw facts without context; information is processed meaningful data", "Both mean the exact same thing", "Information is always binary"], "answer": 1}, {"q": "What are the four stages of the computer cycle in Lecture 1?", "options": ["Input-Compile-Output-Delete", "Input-Process-Output-Storage", "Fetch-Decode-Execute-Save", "Read-Write-Sort-Print"], "answer": 1}]}, {"title": "Quiz 2 - Part 2 (Lecture 3 & Lecture 4)", "questions": [{"q": "What does IPO stand for in problem analysis?", "options": ["Input-Program-Output", "Input-Process-Output", "Integer-Process-Operation", "Internal-Process-Output"], "answer": 1}]}, {"title": "Quiz 3 - Part 3 (Lecture 5 & Lecture 6)", "questions": [{"q": "Which component executes Python byte code?", "options": ["IDLE", "PVM (Python Virtual Machine)", "Compiler", "Linker"], "answer": 1}]}, {"title": "Quiz 4 - Part 4 (Lecture 7 & Lecture 8)", "questions": [{"q": "What data type does input() always return?", "options": ["int", "float", "str", "Depends on prompt"], "answer": 2}]}]}, {"id": "ai", "ar": "أساسيات الذكاء الاصطناعي", "en": "AI Fundamentals", "lectures": [{"title": "AI Lecture 01 (Week 1)", "url": "https://drive.google.com/file/d/17IhxXygrx44EIZYwLMuuxAuCGdW2TpEZ/view?usp=drivesdk"}, {"title": "AI Lecture 02 (Week 2)", "url": "https://drive.google.com/file/d/1G1fB7hY-ewJXy0HL8gIDeGWu3ietYchQ/view?usp=drivesdk"}], "summaries": [{"title": "ملخص محاضرة الذكاء الاصطناعي 1 مع الحلول وشرح الامتحان", "url": "https://drive.google.com/file/d/1BI62N6JK711PBZiuxOICIo94XcH3dEc0/view?usp=drivesdk"}, {"title": "ملخص محاضرة الذكاء الاصطناعي 2 مع الحلول (EN/AR)", "url": "https://drive.google.com/file/d/1QOJPs-Kguy7gn5Zfc9UZKp31qqYDCmnw/view?usp=drivesdk"}], "mindmaps": [{"title": "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 1", "url": "https://drive.google.com/file/d/1Y1IsnNUTMtBKpfo5vXoPeJDKRXcPfGe4/view?usp=drivesdk"}, {"title": "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 2", "url": "https://drive.google.com/file/d/1DlgrsMJjdjPRtf8UUmeVctUmwgIssSHJ/view?usp=drivesdk"}], "bites": [{"type": "concept", "tag": "AI • Hierarchy", "titleAr": "AI ← ML ← DL", "titleEn": "AI ← ML ← DL", "bodyAr": "التعلم العميق (DL) جزء من التعلم الآلي (ML)، وكلاهما ضمن الذكاء الاصطناعي (AI).", "bodyEn": "Deep Learning sits inside Machine Learning, which is a subset of Artificial Intelligence.", "tipAr": "الأنظمة الحالية غالباً Narrow AI متخصصة بمهمة محددة.", "tipEn": "Today's systems are predominantly Narrow AI focused on specific tasks."}, {"type": "quiz", "tag": "Quick Bite Check", "qAr": "ماذا يمثّل حرف E في إطار PEAS للوكيل الذكي؟", "qEn": "What does E stand for in the PEAS framework?", "optionsAr": ["Environment", "Execution", "Encoder"], "optionsEn": ["Environment", "Execution", "Encoder"], "answer": 0}], "quizzes": [{"title": "الكويز الأول - المحاضرة 1: أساسيات الذكاء الاصطناعي", "questions": [{"q": "في أي عام وسنة ظهرت تسمية الذكاء الاصطناعي في ورشة دارتموث؟", "options": ["جون مكارثي، 1956", "آلان تورينغ، 1950", "يان ليكون، 2012", "أشيش فاسواني، 2017"], "answer": 0}]}]}, {"id": "hr", "ar": "حقوق الإنسان", "en": "Human Rights", "lectures": [{"title": "ملزمة حقوق الإنسان — البارت الأول (1-9)", "url": "https://drive.google.com/file/d/1-wUXWAT-PWC-oDzmSTk0im5Umk9l_mpJ/view?usp=drivesdk"}, {"title": "ملزمة حقوق الإنسان — البارت الثاني (10-19)", "url": "https://drive.google.com/file/d/1Kn4RC5pzR0cHd9i1K0kpSy_GeVnSJrgC/view?usp=drivesdk"}], "summaries": [{"title": "ملخص حقوق الإنسان الشامل — البارت الأول (1-9)", "url": "https://drive.google.com/file/d/13BH1bDFKgKsU9dEHF5D47Sre0YnU90YS/view?usp=drivesdk"}, {"title": "ملخص حقوق الإنسان الشامل مع الحلول — البارت الثاني (10-19)", "url": "https://drive.google.com/file/d/1wBjLAHRGC7rX_s3HkskT4VipEmhNTRdq/view?usp=drivesdk"}], "mindmaps": [{"title": "مخططات استذكارية مع شرح — البارت الأول", "url": "https://drive.google.com/file/d/1JBFfLNQpQ38OxaBUaTjeDMAW5PLn45jl/view?usp=drivesdk"}], "bites": [{"type": "concept", "tag": "HR • Core", "titleAr": "الحق مقابل الحرية", "titleEn": "Right vs Liberty", "bodyAr": "الحق مصلحة يحميها القانون وقد يتطلب التزاماً إيجابياً من الدولة، والحرية إباحة الفعل غير المحظور.", "bodyEn": "A right is a legally protected claim; liberty is permission to act within law.", "tipAr": "حقوق الإنسان عالمية وغير قابلة للتصرف أو التنازل.", "tipEn": "Human rights are universal and inalienable."}], "quizzes": []}, {"id": "math", "ar": "الرياضيات", "en": "Mathematics", "lectures": [{"title": "Math in AI — Lecture 1 (Exponents & Radicals)", "url": "https://drive.google.com/file/d/1w4ipmFsjMOtbcHZqyH003qjeOawmEd_m/view?usp=drivesdk"}, {"title": "Math in AI — Lecture 2 (Logarithms)", "url": "https://drive.google.com/file/d/1hK5v3DSz5SIX_b4ohk2JYDmJu1RWAz2j/view?usp=drivesdk"}], "summaries": [], "mindmaps": [], "bites": [], "quizzes": []}, {"id": "eng", "ar": "الإنجليزي", "en": "English", "lectures": [], "summaries": [], "mindmaps": [], "bites": [], "quizzes": []}, {"id": "circuits", "ar": "دوائر كهربائية", "en": "Electric Circuits", "lectures": [], "summaries": [], "mindmaps": [], "bites": [], "quizzes": []}, {"id": "draw", "ar": "الرسم الهندسي", "en": "Engineering Drawing", "lectures": [{"title": "الرسم الهندسي — المحاضرة 1 (Introduction & CAD)", "url": "https://drive.google.com/file/d/11hOzGtnjSdqTsYEwjFIqecSK7go2htwt/view?usp=drivesdk"}], "summaries": [], "mindmaps": [], "bites": [], "quizzes": []}];
+      const DEFAULT_DATA = [
+        {
+          id: "prog",
+          ar: "أساسيات البرمجة",
+          en: "Programming Fundamentals",
+          lectures: [
+            { title: "ملزمة Part 1 (Lecture 1 & Lecture 2)", titleEn: "Lecture Notes Part 1 (Lectures 1 & 2)", url: "https://drive.google.com/file/d/1MQYiAVwPWTAJAwH6ApntKPbOvJOjmZGN/view?usp=drivesdk" },
+            { title: "ملزمة Part 2 (Lecture 3 & Lecture 4)", titleEn: "Lecture Notes Part 2 (Lectures 3 & 4)", url: "https://drive.google.com/file/d/1c10h940xKRBbuaH8i1YA_yj_x1N0TmkB/view?usp=drivesdk" },
+            { title: "ملزمة Part 3 (Lecture 5 & Lecture 6)", titleEn: "Lecture Notes Part 3 (Lectures 5 & 6)", url: "https://drive.google.com/file/d/1qcJPd0PxWbcGOi3yszD0A2-jyIwDCMUG/view?usp=drivesdk" },
+            { title: "ملزمة Part 4 (Lecture 7 & Lecture 8)", titleEn: "Lecture Notes Part 4 (Lectures 7 & 8)", url: "https://drive.google.com/file/d/1zB-J9gUtgWKutc65sB5OyXCcvdwBsrPR/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص أساسيات البرمجة Part 1 (Lecture 1 & Lecture 2)", titleEn: "Summary Part 1 (Lectures 1 & 2)", url: "https://drive.google.com/file/d/16h7jFAboIm6MVzFsiNXj3gR8NKRPnd9z/view?usp=drivesdk" },
+            { title: "ملخص أساسيات البرمجة Part 2 (Lecture 3 & Lecture 4)", titleEn: "Summary Part 2 (Lectures 3 & 4)", url: "https://drive.google.com/file/d/16LM9-O46oFenBfpSb4X3Ei-z0oSS95vZ/view?usp=drivesdk" },
+            { title: "ملخص أساسيات البرمجة Part 3 (Lecture 5 & Lecture 6)", titleEn: "Summary Part 3 (Lectures 5 & 6)", url: "https://drive.google.com/file/d/1l84W9nus1Q1xWWd275DEPrelVL9Tx-5S/view?usp=drivesdk" },
+            { title: "ملخص أساسيات البرمجة Part 4 (Lecture 7 & Lecture 8)", titleEn: "Summary Part 4 (Lectures 7 & 8)", url: "https://drive.google.com/file/d/1T1ZVwFj1H9Nvm6qoTbZrxieNBzIDeLtC/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخطط تذكيري — أساسيات البرمجة Part 1 (Lecture 1 & Lecture 2)", titleEn: "Mindmap Part 1 (Lectures 1 & 2)", url: "https://drive.google.com/file/d/12XJqRn8SqE-7I183c8wV-HZj1ynLmkio/view?usp=drivesdk" },
+            { title: "مخطط مراجعة — أساسيات البرمجة Part 2 (Lecture 3 & Lecture 4)", titleEn: "Mindmap Part 2 (Lectures 3 & 4)", url: "https://drive.google.com/file/d/1v4suilc8cghbPdirymz_KRyKcQDGsa5a/view?usp=drivesdk" },
+            { title: "مخطط مراجعة — أساسيات البرمجة Part 3 (Lecture 5 & Lecture 6)", titleEn: "Mindmap Part 3 (Lectures 5 & 6)", url: "https://drive.google.com/file/d/1BdiEJxdpeus4FzZGEjMMcK0cOzsn1gYe/view?usp=drivesdk" },
+            { title: "مخطط مراجعة — أساسيات البرمجة Part 4 (Lecture 7 & Lecture 8)", titleEn: "Mindmap Part 4 (Lectures 7 & 8)", url: "https://drive.google.com/file/d/1pPa2NlHpQQy3PSf0K2K2eLsVzKlQmkDz/view?usp=drivesdk" }
+          ],
+          biteDecks: [
+            {
+              id: "prog-p1",
+              titleAr: "Part 1 (Lec 1–2)",
+              titleEn: "Part 1 (Lec 1–2)",
+              cards: [
+                { type: "concept", tag: "IPOS", titleAr: "دورة عمل الحاسوب (IPOS)", titleEn: "Computer Cycle (IPOS)",
+                  bodyAr: "كل برنامج يمر بأربع مراحل: إدخال (Input) ← معالجة داخل CPU (Process) ← إخراج (Output) ← خزن (Storage).",
+                  bodyEn: "Every program runs in 4 stages: Input → CPU Processing → Output → Storage.",
+                  tipAr: "ALU للحساب والمنطق، CU للتوجيه، Registers للسرعة القصوى.",
+                  tipEn: "ALU handles math/logic, CU directs execution, Registers hold immediate values." },
+                { type: "concept", tag: "Memory", titleAr: "RAM مقابل ROM والـ SSD", titleEn: "RAM vs ROM & SSD",
+                  bodyAr: "الـ RAM ذاكرة متطايرة تفقد بياناتها بانقطاع الكهرباء، بينما ROM تحتفظ بتعليمات الإقلاع بشكل دائم.",
+                  bodyEn: "RAM is volatile and clears on power loss; ROM retains permanent startup firmware.",
+                  tipAr: "SSD أسرع وأكثر تحملاً من HDD لأن ما بيها أجزاء متحركة.",
+                  tipEn: "SSDs are faster and shock-resistant with no moving parts." },
+                { type: "concept", tag: "Binary & ASCII", titleAr: "النظام الثنائي و ASCII", titleEn: "Binary & ASCII",
+                  bodyAr: "1 Byte = 8 bits و 1 KB = 1,024 bytes. في ASCII الحرف الكبير 'A' يساوي 65.",
+                  bodyEn: "1 Byte = 8 bits, 1 KB = 1,024 bytes. In ASCII, uppercase 'A' is 65.",
+                  tipAr: "1101 بالثنائي = 8 + 4 + 1 = 13 بالعشري.",
+                  tipEn: "Binary 1101 = 8 + 4 + 1 = 13 in decimal." },
+                { type: "quiz", tag: "Quick Check", qAr: "أي مكوّن في المعالج ينفّذ العمليات الحسابية والمنطقية؟", qEn: "Which CPU component performs arithmetic and logical comparisons?",
+                  optionsAr: ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "ROM"],
+                  optionsEn: ["Control Unit (CU)", "Arithmetic Logic Unit (ALU)", "ROM"], answer: 1 }
+              ]
+            },
+            {
+              id: "prog-p2",
+              titleAr: "Part 2 (Lec 3–4)",
+              titleEn: "Part 2 (Lec 3–4)",
+              cards: [
+                { type: "concept", tag: "IPO Table", titleAr: "تحليل المشكلة قبل الكود", titleEn: "Analyze Before Coding",
+                  bodyAr: "أول خطوة بحل المشكلة هي تعريفها وتحديد جدول IPO: المدخلات، المعالجة، والمخرجات قبل كتابة أي كود.",
+                  bodyEn: "Always define the problem with an IPO table (Input, Process, Output) before writing code.",
+                  tipAr: "أغلب أخطاء المبتدئين سببها القفز مباشرة إلى خطوة البرمجة.",
+                  tipEn: "Most beginner bugs come from jumping straight into coding." },
+                { type: "concept", tag: "Loops", titleAr: "المُراكمات (Accumulators)", titleEn: "Accumulators",
+                  bodyAr: "مُراكم الجمع يبدأ من 0، بينما مُراكم الضرب/المضروب يبدأ من 1 حتى لا يصفّر الناتج.",
+                  bodyEn: "Sum accumulators start at 0; product/factorial accumulators start at 1.",
+                  tipAr: "سهم العودة في Loop بالمخطط الانسيابي يرجع للقرار، مو للبداية.",
+                  tipEn: "Loop back-arrows return to the decision diamond, not Start." },
+                { type: "quiz", tag: "Quick Check", qAr: "كم يساوي 135 mod 60؟", qEn: "What is 135 mod 60?",
+                  optionsAr: ["2", "15", "35"], optionsEn: ["2", "15", "35"], answer: 1 }
+              ]
+            },
+            {
+              id: "prog-p3",
+              titleAr: "Part 3 (Lec 5–6)",
+              titleEn: "Part 3 (Lec 5–6)",
+              cards: [
+                { type: "concept", tag: "Python PVM", titleAr: "كيف تتنفذ بايثون؟", titleEn: "Python Execution",
+                  bodyAr: "كود .py ينفحص نحوياً ← يتحول إلى Bytecode ← ينفّذه PVM ويطلع الناتج.",
+                  bodyEn: "Source .py is syntax-checked → compiled to Bytecode → executed by PVM.",
+                  tipAr: "Compiler يترجم البرنامج كله دفعة وحدة، بينما Interpreter يترجم خطوة بخطوة.",
+                  tipEn: "Compilers translate the whole program first; interpreters run step by step." },
+                { type: "concept", tag: "Precedence", titleAr: "أولوية العمليات الحسابية", titleEn: "Operator Precedence",
+                  bodyAr: "الترتيب من الأعلى للأدنى: الأقواس () ← الأس ** ← (*, /, //, %) ← (+, -).",
+                  bodyEn: "Highest to lowest: () → ** → (*, /, //, %) → (+, -).",
+                  tipAr: "القسمة / ترجع float دائماً حتى لو 10 / 2 = 5.0.",
+                  tipEn: "/ always returns a float, even for 10 / 2 = 5.0." },
+                { type: "quiz", tag: "Quick Check", qAr: "ما ناتج 17 % 5 في بايثون؟", qEn: "What is 17 % 5 in Python?",
+                  optionsAr: ["3", "2", "3.4"], optionsEn: ["3", "2", "3.4"], answer: 1 }
+              ]
+            },
+            {
+              id: "prog-p4",
+              titleAr: "Part 4 (Lec 7–8)",
+              titleEn: "Part 4 (Lec 7–8)",
+              cards: [
+                { type: "concept", tag: "input()", titleAr: "فخ دالة input()", titleEn: "The input() Trap",
+                  bodyAr: "دالة input() ترجع str دائماً. إذا جمعتي '5' + '3' الناتج يصير '53' مو 8!",
+                  bodyEn: "input() always returns str. '5' + '3' gives '53' unless converted with int()/float().",
+                  tipAr: "التحويل int('3.5') يعطي ValueError، استخدمي float() أولاً.",
+                  tipEn: "int('3.5') raises ValueError; use float() for decimals." },
+                { type: "concept", tag: "f-strings", titleAr: "التنسيق بـ f-strings", titleEn: "Formatting with f-strings",
+                  bodyAr: "f'{pi:.2f}' تطبع الرقم العشري بمرتبتين فقط، و sep/end يتحكمون بطريقة الطباعة في print().",
+                  bodyEn: "f'{pi:.2f}' formats to 2 decimal places; sep and end control print() output.",
+                  tipAr: "تبديل متغيرين بسطر واحد في بايثون: a, b = b, a.",
+                  tipEn: "Swap two variables in one line: a, b = b, a." },
+                { type: "quiz", tag: "Quick Check", qAr: "ما نوع البيانات الذي ترجعه input() دائماً؟", qEn: "What data type does input() always return?",
+                  optionsAr: ["int", "float", "str"], optionsEn: ["int", "float", "str"], answer: 2 }
+              ]
+            }
+          ],
+          quizzes: [
+            { title: "Quiz 1 - Part 1 (Lecture 1 & Lecture 2)", questions: [
+              { q: "What is the main difference between data and information?", options: ["Data are processed; information is raw", "Data are raw facts without context; information is processed meaningful data", "Both mean the exact same thing", "Information is always binary"], answer: 1 },
+              { q: "What are the four stages of the computer cycle in Lecture 1?", options: ["Input-Compile-Output-Delete", "Input-Process-Output-Storage", "Fetch-Decode-Execute-Save", "Read-Write-Sort-Print"], answer: 1 }
+            ]},
+            { title: "Quiz 2 - Part 2 (Lecture 3 & Lecture 4)", questions: [
+              { q: "What does IPO stand for in problem analysis?", options: ["Input-Program-Output", "Input-Process-Output", "Integer-Process-Operation", "Internal-Process-Output"], answer: 1 }
+            ]},
+            { title: "Quiz 3 - Part 3 (Lecture 5 & Lecture 6)", questions: [
+              { q: "Which component executes Python byte code?", options: ["IDLE", "PVM (Python Virtual Machine)", "Compiler", "Linker"], answer: 1 }
+            ]},
+            { title: "Quiz 4 - Part 4 (Lecture 7 & Lecture 8)", questions: [
+              { q: "What data type does input() always return?", options: ["int", "float", "str", "Depends on prompt"], answer: 2 }
+            ]}
+          ]
+        },
+        {
+          id: "ai",
+          ar: "أساسيات الذكاء الاصطناعي",
+          en: "AI Fundamentals",
+          lectures: [
+            { title: "AI Lecture 01 (Week 1)", url: "https://drive.google.com/file/d/17IhxXygrx44EIZYwLMuuxAuCGdW2TpEZ/view?usp=drivesdk" },
+            { title: "AI Lecture 02 (Week 2)", url: "https://drive.google.com/file/d/1G1fB7hY-ewJXy0HL8gIDeGWu3ietYchQ/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص محاضرة الذكاء الاصطناعي 1 مع الحلول وشرح الامتحان", url: "https://drive.google.com/file/d/1BI62N6JK711PBZiuxOICIo94XcH3dEc0/view?usp=drivesdk" },
+            { title: "ملخص محاضرة الذكاء الاصطناعي 2 مع الحلول (EN/AR)", url: "https://drive.google.com/file/d/1QOJPs-Kguy7gn5Zfc9UZKp31qqYDCmnw/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 1", url: "https://drive.google.com/file/d/1Y1IsnNUTMtBKpfo5vXoPeJDKRXcPfGe4/view?usp=drivesdk" },
+            { title: "مخططات استرجاع المعلومات — محاضرة الذكاء الاصطناعي 2", url: "https://drive.google.com/file/d/1DlgrsMJjdjPRtf8UUmeVctUmwgIssSHJ/view?usp=drivesdk" }
+          ],
+          biteDecks: [
+            {
+              id: "ai-l1",
+              titleAr: "Lecture 1",
+              titleEn: "Lecture 1",
+              cards: [
+                { type: "concept", tag: "Hierarchy", titleAr: "AI ← ML ← DL", titleEn: "AI ← ML ← DL",
+                  bodyAr: "التعلم العميق (DL) جزء من التعلم الآلي (ML)، وكلاهما ضمن الذكاء الاصطناعي (AI).",
+                  bodyEn: "Deep Learning sits inside Machine Learning, which is a subset of Artificial Intelligence.",
+                  tipAr: "الأنظمة الحالية غالباً Narrow AI متخصصة بمهمة محددة.",
+                  tipEn: "Today's systems are predominantly Narrow AI focused on specific tasks." },
+                { type: "concept", tag: "Ethics", titleAr: "الشفافية والإنصاف", titleEn: "Transparency & Fairness",
+                  bodyAr: "أكبر خطر قريب للذكاء الاصطناعي هو التحيز في البيانات وغياب الرقابة، مو خيال علمي.",
+                  bodyEn: "Near-term AI risks center on dataset bias and weak oversight rather than sci-fi takeovers.",
+                  tipAr: "ورشة دارتموث 1956 صاغت مصطلح Artificial Intelligence.",
+                  tipEn: "The 1956 Dartmouth workshop coined Artificial Intelligence." }
+              ]
+            },
+            {
+              id: "ai-l2",
+              titleAr: "Lecture 2",
+              titleEn: "Lecture 2",
+              cards: [
+                { type: "concept", tag: "Agents", titleAr: "الوكيل الذكي (Intelligent Agent)", titleEn: "Intelligent Agent",
+                  bodyAr: "يدخل للوكيل إدراكات (Percepts) عن طريق الحساسات ويخرج أفعال (Actions) عبر المشغلات.",
+                  bodyEn: "An agent takes percepts via sensors and outputs actions via actuators.",
+                  tipAr: "الـ Simple Reflex Agent يعتمد فقط على الإدراك الحالي بقواعد if-then.",
+                  tipEn: "A simple reflex agent acts only on the current percept using if-then rules." },
+                { type: "quiz", tag: "PEAS Check", qAr: "ماذا يمثّل حرف E في إطار PEAS للوكيل الذكي؟", qEn: "What does E stand for in the PEAS framework?",
+                  optionsAr: ["Environment", "Execution", "Encoder"], optionsEn: ["Environment", "Execution", "Encoder"], answer: 0 }
+              ]
+            }
+          ],
+          quizzes: [
+            { title: "الكويز الأول - المحاضرة 1: أساسيات الذكاء الاصطناعي", questions: [
+              { q: "في أي عام وسنة ظهرت تسمية الذكاء الاصطناعي في ورشة دارتموث؟", options: ["جون مكارثي، 1956", "آلان تورينغ، 1950", "يان ليكون، 2012", "أشيش فاسواني، 2017"], answer: 0 }
+            ]}
+          ]
+        },
+        {
+          id: "hr",
+          ar: "حقوق الإنسان",
+          en: "Human Rights",
+          lectures: [
+            { title: "ملزمة حقوق الإنسان — البارت الأول (1-9)", url: "https://drive.google.com/file/d/1-wUXWAT-PWC-oDzmSTk0im5Umk9l_mpJ/view?usp=drivesdk" },
+            { title: "ملزمة حقوق الإنسان — البارت الثاني (10-19)", url: "https://drive.google.com/file/d/1Kn4RC5pzR0cHd9i1K0kpSy_GeVnSJrgC/view?usp=drivesdk" }
+          ],
+          summaries: [
+            { title: "ملخص حقوق الإنسان الشامل — البارت الأول (1-9)", url: "https://drive.google.com/file/d/13BH1bDFKgKsU9dEHF5D47Sre0YnU90YS/view?usp=drivesdk" },
+            { title: "ملخص حقوق الإنسان الشامل مع الحلول — البارت الثاني (10-19)", url: "https://drive.google.com/file/d/1wBjLAHRGC7rX_s3HkskT4VipEmhNTRdq/view?usp=drivesdk" }
+          ],
+          mindmaps: [
+            { title: "مخططات استذكارية مع شرح — البارت الأول", url: "https://drive.google.com/file/d/1JBFfLNQpQ38OxaBUaTjeDMAW5PLn45jl/view?usp=drivesdk" }
+          ],
+          biteDecks: [
+            {
+              id: "hr-p1",
+              titleAr: "البارت الأول (1–9)",
+              titleEn: "Part 1 (1–9)",
+              cards: [
+                { type: "concept", tag: "Core", titleAr: "الحق مقابل الحرية", titleEn: "Right vs Liberty",
+                  bodyAr: "الحق مصلحة يحميها القانون وقد يتطلب التزاماً إيجابياً من الدولة، والحرية إباحة الفعل غير المحظور.",
+                  bodyEn: "A right is a legally protected claim; liberty is permission to act within law.",
+                  tipAr: "حقوق الإنسان عالمية وغير قابلة للتصرف أو التنازل.",
+                  tipEn: "Human rights are universal and inalienable." },
+                { type: "quiz", tag: "Quick Check", qAr: "ما الكلمة السومرية المرتبطة بإصلاحات أوروكاجينا وتعني الحرية؟", qEn: "Which Sumerian term from Urukagina's reforms means freedom?",
+                  optionsAr: ["أماركي", "لوغال", "إينسي"], optionsEn: ["أماركي", "لوغال", "إينسي"], answer: 0 }
+              ]
+            },
+            {
+              id: "hr-p2",
+              titleAr: "البارت الثاني (10–19)",
+              titleEn: "Part 2 (10–19)",
+              cards: [
+                { type: "concept", tag: "History", titleAr: "ماغنا كارتا 1215", titleEn: "Magna Carta (1215)",
+                  bodyAr: "وثيقة إنكليزية قيّدت سلطة الملك وأخضعتها للقانون، وتبعها هابياس كوربوس 1679 ضد الاعتقال التعسفي.",
+                  bodyEn: "An English charter subjecting royal power to law, later reinforced by Habeas Corpus (1679).",
+                  tipAr: "دستور العراق 2005 قدّم باب الحقوق والحريات على السلطات.",
+                  tipEn: "Iraq's 2005 constitution placed rights and liberties ahead of state powers." }
+              ]
+            }
+          ],
+          quizzes: []
+        },
+        {
+          id: "math", ar: "الرياضيات", en: "Mathematics",
+          lectures: [
+            { title: "Math in AI — Lecture 1 (Exponents & Radicals)", url: "https://drive.google.com/file/d/1w4ipmFsjMOtbcHZqyH003qjeOawmEd_m/view?usp=drivesdk" },
+            { title: "Math in AI — Lecture 2 (Logarithms)", url: "https://drive.google.com/file/d/1hK5v3DSz5SIX_b4ohk2JYDmJu1RWAz2j/view?usp=drivesdk" }
+          ],
+          summaries: [], mindmaps: [], biteDecks: [], quizzes: []
+        },
+        { id: "eng", ar: "الإنجليزي", en: "English", lectures: [], summaries: [], mindmaps: [], biteDecks: [], quizzes: [] },
+        { id: "circuits", ar: "دوائر كهربائية", en: "Electric Circuits", lectures: [], summaries: [], mindmaps: [], biteDecks: [], quizzes: [] },
+        {
+          id: "draw", ar: "الرسم الهندسي", en: "Engineering Drawing",
+          lectures: [{ title: "الرسم الهندسي — المحاضرة 1 (Introduction & CAD)", url: "https://drive.google.com/file/d/11hOzGtnjSdqTsYEwjFIqecSK7go2htwt/view?usp=drivesdk" }],
+          summaries: [], mindmaps: [], biteDecks: [], quizzes: []
+        }
+      ];
+
       let subjectsData = JSON.parse(JSON.stringify(DEFAULT_DATA));
       let activeSubjectId = null;
       let activeTabKey = 'lectures';
+
+      // Save selected Bite deck & card index per deck
+      let activeDeckMap = {};
       let biteIndexMap = {};
-      try { biteIndexMap = JSON.parse(localStorage.getItem('ns_bites_v1') || '{}'); } catch {}
+      try { activeDeckMap = JSON.parse(localStorage.getItem('ns_active_deck_v1') || '{}'); } catch {}
+      try { biteIndexMap = JSON.parse(localStorage.getItem('ns_bite_idx_v2') || '{}'); } catch {}
 
       const strip = document.getElementById('subjectsStrip');
       const tabsArea = document.getElementById('nsTabsArea');
@@ -314,6 +587,97 @@
       const botBubble = document.getElementById('botBubble');
       let qIdx = 0;
 
+      // ===== Persistent 50-Min Timer (Start / Pause / Resume / Reset) =====
+      const DURATION_SEC = 50 * 60;
+      const TIMER_KEY = 'ns_timer_state_v2';
+      let timerState = { running: false, remainingSec: DURATION_SEC, endAt: 0 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
+        if (saved && typeof saved.remainingSec === 'number') {
+          timerState = saved;
+          if (timerState.running && timerState.endAt > 0) {
+            const left = Math.max(0, Math.ceil((timerState.endAt - Date.now()) / 1000));
+            timerState.remainingSec = left;
+            if (left === 0) timerState.running = false;
+          }
+        }
+      } catch {}
+
+      const saveTimer = () => {
+        try { localStorage.setItem(TIMER_KEY, JSON.stringify(timerState)); } catch {}
+      };
+      const timerBox = document.getElementById('nsTimerBox');
+      const timerText = document.getElementById('nsTimerText');
+      const timerStatus = document.getElementById('timerStatus');
+      const tToggle = document.getElementById('tToggle');
+      let timerInt = null;
+
+      const fmtTime = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+
+      function updateTimerUI() {
+        const t = I18N[lang];
+        if (timerState.running && timerState.endAt > 0) {
+          timerState.remainingSec = Math.max(0, Math.ceil((timerState.endAt - Date.now()) / 1000));
+          if (timerState.remainingSec === 0) {
+            timerState.running = false;
+            timerState.endAt = 0;
+            saveTimer();
+            clearInterval(timerInt);
+            timerInt = null;
+          }
+        }
+        timerText.textContent = fmtTime(timerState.remainingSec);
+        if (timerState.running) {
+          tToggle.textContent = t.pause;
+          tToggle.classList.add('pause');
+          timerStatus.textContent = t.running;
+        } else if (timerState.remainingSec === 0) {
+          tToggle.textContent = t.start;
+          tToggle.classList.remove('pause');
+          timerStatus.textContent = t.finished;
+        } else if (timerState.remainingSec < DURATION_SEC) {
+          tToggle.textContent = t.resume;
+          tToggle.classList.remove('pause');
+          timerStatus.textContent = t.paused;
+        } else {
+          tToggle.textContent = t.start;
+          tToggle.classList.remove('pause');
+          timerStatus.textContent = t.ready;
+        }
+      }
+
+      function ensureTimerLoop() {
+        clearInterval(timerInt);
+        if (timerState.running) {
+          timerInt = setInterval(updateTimerUI, 1000);
+        }
+        updateTimerUI();
+      }
+
+      document.getElementById('navTimer').onclick = () => { timerBox.classList.toggle('is-open'); updateTimerUI(); };
+      document.getElementById('tClose').onclick = () => timerBox.classList.remove('is-open');
+      tToggle.onclick = () => {
+        if (timerState.running) {
+          // Pause & save remaining seconds
+          timerState.remainingSec = Math.max(0, Math.ceil((timerState.endAt - Date.now()) / 1000));
+          timerState.running = false;
+          timerState.endAt = 0;
+        } else {
+          // Start / Resume
+          if (timerState.remainingSec <= 0) timerState.remainingSec = DURATION_SEC;
+          timerState.running = true;
+          timerState.endAt = Date.now() + timerState.remainingSec * 1000;
+        }
+        saveTimer();
+        ensureTimerLoop();
+      };
+      document.getElementById('tReset').onclick = () => {
+        timerState = { running: false, remainingSec: DURATION_SEC, endAt: 0 };
+        saveTimer();
+        ensureTimerLoop();
+      };
+
+      // ===== Language & Theme =====
       function applyLanguage() {
         const t = I18N[lang];
         document.documentElement.lang = lang;
@@ -321,7 +685,6 @@
         document.getElementById('langBtn').textContent = t.langBtn;
         document.getElementById('heroDesc').textContent = t.heroDesc;
         document.getElementById('timerLabel').textContent = t.timerLabel;
-        document.getElementById('tStart').textContent = t.start;
         document.getElementById('tReset').textContent = t.reset;
         document.getElementById('tClose').textContent = t.close;
         document.getElementById('navHomeTxt').textContent = t.navHome;
@@ -330,6 +693,7 @@
         document.getElementById('navTimTxt').textContent = t.navTim;
         document.getElementById('navQuizTxt').textContent = t.navQuiz;
         botBubble.textContent = t.quotes[qIdx % t.quotes.length];
+        updateTimerUI();
         renderStrip();
         if (activeSubjectId) renderTabs();
       }
@@ -357,18 +721,29 @@
         });
       }
 
+      // ===== Bites Per-Lecture Sub-tabs =====
       function renderBites(subj) {
         const t = I18N[lang];
-        const cards = subj.bites || [];
+        const decks = subj.biteDecks || [];
         const subjTitle = lang === 'en' && subj.en ? subj.en : subj.ar;
-        if (!cards.length) {
+        if (!decks.length) {
           tabsPanel.innerHTML = `<h3>${subjTitle} — ⚡ Bites</h3><p style="margin:0;opacity:.75;">${t.empty}</p>`;
           return;
         }
-        let idx = Number(biteIndexMap[subj.id] || 0);
+        let activeDeckId = activeDeckMap[subj.id];
+        let deck = decks.find(d => d.id === activeDeckId) || decks[0];
+        activeDeckMap[subj.id] = deck.id;
+
+        const cards = deck.cards || [];
+        let idx = Number(biteIndexMap[deck.id] || 0);
         if (idx < 0 || idx >= cards.length) idx = 0;
         const card = cards[idx];
         const pct = Math.round(((idx + 1) / cards.length) * 100);
+
+        const deckTabsHtml = `<div class="bite-decks-strip">` + decks.map(d => {
+          const lbl = lang === 'en' ? d.titleEn : d.titleAr;
+          return `<button type="button" class="bite-deck-pill ${d.id === deck.id ? 'is-active' : ''}" data-deck="${d.id}">${lbl}</button>`;
+        }).join('') + `</div>`;
 
         let bodyHtml = '';
         if (card.type === 'quiz') {
@@ -391,10 +766,12 @@
           `;
         }
 
+        const deckTitle = lang === 'en' ? deck.titleEn : deck.titleAr;
         tabsPanel.innerHTML = `
+          ${deckTabsHtml}
           <div class="bite-progress-wrap">
             <div class="bite-progress-meta">
-              <span>${subjTitle} • Bites</span>
+              <span>${subjTitle} • ${deckTitle}</span>
               <span>${idx + 1} / ${cards.length} (${pct}%)</span>
             </div>
             <div class="bite-progress-bar"><div class="bite-progress-fill" style="width:${pct}%;"></div></div>
@@ -409,14 +786,21 @@
           </div>
         `;
 
+        tabsPanel.querySelectorAll('[data-deck]').forEach(btn => {
+          btn.onclick = () => {
+            activeDeckMap[subj.id] = btn.dataset.deck;
+            localStorage.setItem('ns_active_deck_v1', JSON.stringify(activeDeckMap));
+            renderBites(subj);
+          };
+        });
+
         if (card.type === 'quiz') {
           const optBtns = tabsPanel.querySelectorAll('[data-bi]');
           optBtns.forEach(b => {
             b.onclick = () => {
               const chosen = Number(b.dataset.bi);
-              if (chosen === card.answer) {
-                b.classList.add('correct');
-              } else {
+              if (chosen === card.answer) b.classList.add('correct');
+              else {
                 b.classList.add('wrong');
                 if (optBtns[card.answer]) optBtns[card.answer].classList.add('correct');
               }
@@ -425,23 +809,20 @@
         }
 
         document.getElementById('bitePrev').onclick = () => {
-          biteIndexMap[subj.id] = Math.max(0, idx - 1);
-          localStorage.setItem('ns_bites_v1', JSON.stringify(biteIndexMap));
+          biteIndexMap[deck.id] = Math.max(0, idx - 1);
+          localStorage.setItem('ns_bite_idx_v2', JSON.stringify(biteIndexMap));
           renderBites(subj);
         };
         document.getElementById('biteNext').onclick = () => {
-          biteIndexMap[subj.id] = idx === cards.length - 1 ? 0 : idx + 1;
-          localStorage.setItem('ns_bites_v1', JSON.stringify(biteIndexMap));
+          biteIndexMap[deck.id] = idx === cards.length - 1 ? 0 : idx + 1;
+          localStorage.setItem('ns_bite_idx_v2', JSON.stringify(biteIndexMap));
           renderBites(subj);
         };
       }
 
       function runMCQQuiz(quiz) {
         const qs = Array.isArray(quiz.questions) ? quiz.questions : [];
-        if (!qs.length) {
-          mcqRunnerArea.innerHTML = `<div class="mcq-box">${I18N[lang].empty}</div>`;
-          return;
-        }
+        if (!qs.length) { mcqRunnerArea.innerHTML = `<div class="mcq-box">${I18N[lang].empty}</div>`; return; }
         let idx = 0, score = 0, locked = false;
         const draw = () => {
           locked = false;
@@ -491,10 +872,7 @@
           btn.onclick = () => { activeTabKey = btn.dataset.key; mcqRunnerArea.innerHTML = ''; renderTabs(); };
         });
 
-        if (activeTabKey === 'bites') {
-          renderBites(subj);
-          return;
-        }
+        if (activeTabKey === 'bites') { renderBites(subj); return; }
 
         const tabMeta = t.tabs.find(x => x.key === activeTabKey);
         const list = subj[activeTabKey] || [];
@@ -539,38 +917,6 @@
         ? 'Subjects: Programming Fundamentals • AI Fundamentals • Human Rights • Math • English • Electric Circuits • Engineering Drawing'
         : 'المواد: أساسيات البرمجة • الذكاء الاصطناعي • حقوق الإنسان • الرياضيات • الإنجليزي • دوائر كهربائية • الرسم الهندسي');
 
-      // 50-Minute Timer
-      const DURATION_SEC = 50 * 60;
-      let timerEnd = Number(localStorage.getItem('ns_timer_end') || 0);
-      let timerInt = null;
-      const timerBox = document.getElementById('nsTimerBox');
-      const timerText = document.getElementById('nsTimerText');
-      const fmtTime = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-      function tickTimer() {
-        clearInterval(timerInt);
-        const update = () => {
-          if (!timerEnd) { timerText.textContent = fmtTime(DURATION_SEC); return; }
-          const left = Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000));
-          timerText.textContent = fmtTime(left);
-          if (left === 0) { clearInterval(timerInt); localStorage.removeItem('ns_timer_end'); timerEnd = 0; }
-        };
-        update();
-        timerInt = setInterval(update, 1000);
-      }
-      document.getElementById('navTimer').onclick = () => { timerBox.classList.toggle('is-open'); tickTimer(); };
-      document.getElementById('tClose').onclick = () => timerBox.classList.remove('is-open');
-      document.getElementById('tStart').onclick = () => {
-        if (!timerEnd || timerEnd <= Date.now()) {
-          timerEnd = Date.now() + DURATION_SEC * 1000;
-          localStorage.setItem('ns_timer_end', String(timerEnd));
-        }
-        tickTimer();
-      };
-      document.getElementById('tReset').onclick = () => {
-        clearInterval(timerInt); timerEnd = 0; localStorage.removeItem('ns_timer_end'); timerText.textContent = fmtTime(DURATION_SEC);
-      };
-      if (timerEnd > Date.now()) { timerBox.classList.add('is-open'); tickTimer(); }
-
       // Draggable Robot
       const bot = document.getElementById('nsBotWrap');
       let dragging = false, moved = false, sx = 0, sy = 0, ox = 0, oy = 0;
@@ -599,6 +945,10 @@
       });
 
       applyLanguage();
+      if (timerState.running || (timerState.remainingSec > 0 && timerState.remainingSec < DURATION_SEC)) {
+        timerBox.classList.add('is-open');
+      }
+      ensureTimerLoop();
     })();
   </script>
 </body>
